@@ -95,7 +95,7 @@ Each item is either a task reference or a custom item. Set exactly one of `taskI
 | `id` | string | **yes** | Must be unique within the route. Convention is an 8-character UUID prefix (e.g., `"a1b2c3d4"`), but any unique string works. Used for completion tracking -- without it, checking off custom items won't persist. |
 | `label` | string | no | Display label shown as the item's category/title. Falls back to `"Custom"` if empty or null. |
 | `icon` | integer or null | no | RuneLite sprite archive ID. Known values: `1453` (bank icon), `1504` (teleport icon). Set to `null` or omit for text-only display. |
-| `name` | string | no | Description or instruction text shown below the label. |
+| `description` | string | no | Detail text shown below the label. |
 
 ### Location (WorldPoint)
 
@@ -174,7 +174,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "bank0001",
             "label": "Bank",
             "icon": 1453,
-            "name": "Bank at Lumbridge castle top floor"
+            "description": "Bank at Lumbridge castle top floor"
           },
           "location": { "x": 3208, "y": 3220, "plane": 2 }
         }
@@ -188,7 +188,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "tele0001",
             "label": "Teleport",
             "icon": 1504,
-            "name": "Lumbridge Home Teleport to Varrock"
+            "description": "Lumbridge Home Teleport to Varrock"
           }
         },
         {
@@ -200,7 +200,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "note0001",
             "label": "Reminder",
             "icon": null,
-            "name": "Pick up brass key from ground floor"
+            "description": "Pick up brass key from ground floor"
           }
         }
       ]
@@ -250,6 +250,7 @@ Use `structId` as the `taskId` in your route JSON.
 - **Name collision** - importing a route with the same `name` as an existing route overwrites it with no confirmation.
 - **Task type mismatch** - if the route's `taskType` doesn't match the user's current task type tab, a warning dialog appears. The user can still import. The route's `taskType` gets overwritten to the current type regardless.
 - **Invalid JSON** - shows an error dialog with the parse exception message.
+- **Duplicate custom item IDs** - if two or more custom items share the same `id`, a warning dialog appears. User can import anyway (duplicate IDs are regenerated) or cancel.
 - **Unknown fields** - silently ignored. Safe to include extra metadata your tool needs -- the plugin won't choke on it.
 - **Active route** - the imported route automatically becomes the active route on the user's current tab.
 
