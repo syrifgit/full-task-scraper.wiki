@@ -95,7 +95,7 @@ Each item is either a task reference or a custom item. Set exactly one of `taskI
 | `id` | string | **yes** | Must be unique within the route. Convention is an 8-character UUID prefix (e.g., `"a1b2c3d4"`), but any unique string works. Used for completion tracking -- without it, checking off custom items won't persist. |
 | `label` | string | no | Display label shown as the item's category/title. Falls back to `"Custom"` if empty or null. |
 | `icon` | integer or null | no | RuneLite sprite archive ID. Known values: `1453` (bank icon), `1504` (teleport icon). Set to `null` or omit for text-only display. |
-| `description` | string | no | Description or instruction text shown below the label. |
+| `name` | string | no | Description or instruction text shown below the label. |
 
 ### Location (WorldPoint)
 
@@ -174,7 +174,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "bank0001",
             "label": "Bank",
             "icon": 1453,
-            "description": "Bank at Lumbridge castle top floor"
+            "name": "Bank at Lumbridge castle top floor"
           },
           "location": { "x": 3208, "y": 3220, "plane": 2 }
         }
@@ -188,7 +188,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "tele0001",
             "label": "Teleport",
             "icon": 1504,
-            "description": "Lumbridge Home Teleport to Varrock"
+            "name": "Lumbridge Home Teleport to Varrock"
           }
         },
         {
@@ -200,7 +200,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "note0001",
             "label": "Reminder",
             "icon": null,
-            "description": "Pick up brass key from ground floor"
+            "name": "Pick up brass key from ground floor"
           }
         }
       ]
