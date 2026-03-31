@@ -42,7 +42,7 @@ Reference doc for developers building tools that export routes compatible with t
             "id": "a1b2c3d4",       // string, REQUIRED - unique within route
             "label": "Bank",        // string, optional - display label
             "icon": 1453,           // integer or null, optional - sprite ID
-            "name": "Bank at Lumbridge castle"  // string, optional - description text
+            "description": "Bank at Lumbridge castle"  // string, optional - description text
           },
           "note": "...",            // optional
           "location": { "x": 3208, "y": 3220, "plane": 2 }  // optional
@@ -95,7 +95,7 @@ Each item is either a task reference or a custom item. Set exactly one of `taskI
 | `id` | string | **yes** | Must be unique within the route. Convention is an 8-character UUID prefix (e.g., `"a1b2c3d4"`), but any unique string works. Used for completion tracking -- without it, checking off custom items won't persist. |
 | `label` | string | no | Display label shown as the item's category/title. Falls back to `"Custom"` if empty or null. |
 | `icon` | integer or null | no | RuneLite sprite archive ID. Known values: `1453` (bank icon), `1504` (teleport icon). Set to `null` or omit for text-only display. |
-| `name` | string | no | Description or instruction text shown below the label. |
+| `description` | string | no | Description or instruction text shown below the label. |
 
 ### Location (WorldPoint)
 
@@ -174,7 +174,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "bank0001",
             "label": "Bank",
             "icon": 1453,
-            "name": "Bank at Lumbridge castle top floor"
+            "description": "Bank at Lumbridge castle top floor"
           },
           "location": { "x": 3208, "y": 3220, "plane": 2 }
         }
@@ -188,7 +188,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "tele0001",
             "label": "Teleport",
             "icon": 1504,
-            "name": "Lumbridge Home Teleport to Varrock"
+            "description": "Lumbridge Home Teleport to Varrock"
           }
         },
         {
@@ -200,7 +200,7 @@ Multiple sections, tasks with notes and locations, custom items:
             "id": "note0001",
             "label": "Reminder",
             "icon": null,
-            "name": "Pick up brass key from ground floor"
+            "description": "Pick up brass key from ground floor"
           }
         }
       ]
