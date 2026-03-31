@@ -62,7 +62,7 @@ Reference doc for developers building tools that export routes compatible with t
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `name` | string | **yes** | Lookup key. Import fails if missing. If empty string, defaults to `"Imported Route"`. Importing with the same name as an existing route **overwrites it silently**. |
-| `taskType` | string | no | Current values: `"LEAGUE_5"`, `"COMBAT"`. If set and doesn't match the user's current task type, a warning dialog appears but import still proceeds. Gets overwritten to the user's current type on import regardless. |
+| `taskType` | string | no | Current values: `"LEAGUE_5"`, `"COMBAT"`. Always gets overwritten to the user's current task type on import. The only effect of setting this is that a mismatch warning dialog is shown if it doesn't match -- if omitted, no warning is shown. |
 | `author` | string | no | Displayed in the plugin UI. |
 | `description` | string | no | Displayed in the plugin UI. |
 | `sections` | array | **yes** | Ordered list of route sections. Without this the route has no content. |
