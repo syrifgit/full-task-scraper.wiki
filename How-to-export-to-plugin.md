@@ -16,14 +16,19 @@ Reference doc for developers building tools that export routes compatible with t
 ```jsonc
 {
   // --- Route (top level) ---
-  "name": "My Route",              // string, REQUIRED - route identity/lookup key
-  "taskType": "LEAGUE_5",          // string, optional - see Task Types below
-  "author": "YourToolName",        // string, optional
-  "description": "Route details",  // string, optional
+  "id": "unique-route-id",          // string, optional - lookup key. Generated if not provided.
+  "name": "My Route",               // string, REQUIRED - display name
+  "taskType": "LEAGUE_5",           // string, REQUIRED - see Task Types below
+  "author": "YourToolName",         // string, optional
+  "description": "Route details",   // string, optional
+
+  // --- Completion status (WIP) ---
+  "completed": [],                   // array, TBD - completion tracking. Format not yet finalized.
 
   // --- Sections ---
-  "sections": [                    // array, REQUIRED - at least one section
+  "sections": [                     // array, REQUIRED - at least one section
     {
+      "id": "unique-section-id",  // string, optional - generated if not provided
       "name": "Section Name",     // string, REQUIRED
       "description": "...",       // string, optional
 
@@ -61,16 +66,19 @@ Reference doc for developers building tools that export routes compatible with t
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
-| `name` | string | **yes** | Lookup key. Import fails if missing. If empty string, defaults to `"Imported Route"`. Importing with the same name as an existing route **overwrites it silently**. |
-| `taskType` | string | no | Current values: `"LEAGUE_5"`, `"COMBAT"`. Always gets overwritten to the user's current task type on import. The only effect of setting this is that a mismatch warning dialog is shown if it doesn't match -- if omitted, no warning is shown. |
+| `id` | string | no | Lookup key for the route. If omitted, the plugin generates one. Importing a route with the same `id` as an existing route **overwrites it silently**. |
+| `name` | string | **yes** | Display name. Import fails if missing. If empty string, defaults to `"Imported Route"`. |
+| `taskType` | string | **yes** | Current values: `"LEAGUE_5"`, `"COMBAT"`. `@NonNull` in the plugin -- import will reject routes without this field. Gets overwritten to the user's current task type on import, but a mismatch warning dialog is shown if it doesn't match. |
 | `author` | string | no | Displayed in the plugin UI. |
 | `description` | string | no | Displayed in the plugin UI. |
 | `sections` | array | **yes** | Ordered list of route sections. Without this the route has no content. |
+| `completed` | array | no | **WIP -- not finalized.** Tracks completion status for tasks and custom items in the route. The plugin supports this field but its format may change. External tools can include or omit it; don't depend on the current shape being stable. |
 
 ### Section
 
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
+| `id` | string | no | Section identifier. If omitted, the plugin generates one. |
 | `name` | string | **yes** | Section header displayed in the route view. If missing, displays as "null" in the UI. |
 | `description` | string | no | |
 | `items` | array | **yes** | Ordered list of `RouteItem` objects. Without this the section is empty. |
@@ -93,7 +101,7 @@ Each item is either a task reference or a custom item. Set exactly one of `taskI
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
 | `id` | string | **yes** | Must be unique within the route. Convention is an 8-character UUID prefix (e.g., `"a1b2c3d4"`), but any unique string works. Used for completion tracking -- without it, checking off custom items won't persist. |
-| `label` | string | no | Display label shown as the item's category/title. Falls back to `"Custom"` if empty or null. |
+| `label` | string | **yes** | Display label shown as the item's category/title. Falls back to `"Custom"` if empty. |
 | `icon` | integer or null | no | RuneLite sprite archive ID. Known values: `1453` (bank icon), `1504` (teleport icon). Set to `null` or omit for text-only display. |
 | `description` | string | no | Detail text shown below the label. |
 
@@ -101,13 +109,13 @@ Each item is either a task reference or a custom item. Set exactly one of `taskI
 
 The `location` field on a RouteItem is optional. If your tool doesn't have location data, just leave it out. The plugin doesn't generate locations on its own, so if a user imports a route without locations and later re-exports it back to your tool, that data will be gone.
 
-If you do include a `location` object, all three fields default to `0` if omitted, so technically none are required. But a location of `0, 0, 0` is meaningless, so in practice you should set all three:
+If you include a `location` object, you should set all three fields. If any field is omitted, the plugin won't set the worldpoint at all, so a partial location object is the same as no location:
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `x` | integer | OSRS tile X coordinate (defaults to 0 if omitted) |
-| `y` | integer | OSRS tile Y coordinate (defaults to 0 if omitted) |
-| `plane` | integer | 0 = surface, 1-3 = upper floors/instances (defaults to 0 if omitted) |
+| `x` | integer | OSRS tile X coordinate |
+| `y` | integer | OSRS tile Y coordinate |
+| `plane` | integer | 0 = surface, 1-3 = upper floors/instances |
 
 ---
 
@@ -131,6 +139,7 @@ Smallest JSON that imports successfully:
 ```json
 {
   "name": "Starter Route",
+  "taskType": "LEAGUE_5",
   "sections": [
     {
       "name": "Tasks",
@@ -213,7 +222,7 @@ Multiple sections, tasks with notes and locations, custom items:
 
 ## Where to Get Task IDs
 
-The `taskId` field is the `structId` integer from the OSRS game cache. **This is not the same as the `id` field in the json-store's `json/combat_tasks.json` -- that's a different numbering system.**
+The `taskId` field is the `structId` integer from the OSRS game cache.
 
 ### Data sources
 
@@ -247,7 +256,8 @@ Use `structId` as the `taskId` in your route JSON.
 ## Import Behavior
 
 - **Clipboard-based** - the plugin reads from the system clipboard, not from a file or URL.
-- **Name collision** - importing a route with the same `name` as an existing route overwrites it with no confirmation.
+- **ID collision** - importing a route with the same `id` as an existing route overwrites it with no confirmation.
+- **Missing task type** - `taskType` is required. Import will reject routes without it.
 - **Task type mismatch** - if the route's `taskType` doesn't match the user's current task type tab, a warning dialog appears. The user can still import. The route's `taskType` gets overwritten to the current type regardless.
 - **Invalid JSON** - shows an error dialog with the parse exception message.
 - **Duplicate custom item IDs** - if two or more custom items share the same `id`, a warning dialog appears. User can import anyway (duplicate IDs are regenerated) or cancel.
@@ -262,7 +272,7 @@ Locations use OSRS tile coordinates (the `WorldPoint` system from RuneLite), not
 
 - `x` and `y` are integer tile positions on the game map
 - `plane` is 0 for the surface world, 1-3 for upper floors or instanced areas
-- All three fields are required integers if `location` is present
+- All three fields should be set if `location` is present -- omitting any field means the location won't be used
 
 ### Converting from web map coordinates
 
@@ -274,7 +284,7 @@ y = Math.floor(lat)
 plane = 0
 ```
 
-Note: this conversion is lossy. Sub-tile precision from user-placed map pins is rounded to the nearest tile. If you re-import a route that was exported from the plugin, pins will snap to tile centers. This is expected behavior.
+Note: this conversion is lossy. Sub-tile precision from user-placed map pins is rounded to the nearest tile.
 
 ---
 
@@ -282,7 +292,8 @@ Note: this conversion is lossy. Sub-tile precision from user-placed map pins is 
 
 Before shipping your export feature:
 
-- [ ] Top-level `name` is set to something meaningful and unique
+- [ ] Top-level `name` is set to something meaningful
+- [ ] `taskType` is set to a valid value (e.g., `"LEAGUE_5"`)
 - [ ] `sections` is a non-empty array
 - [ ] Each section has a `name` string
 - [ ] Each item has exactly one of `taskId` (integer) or `customItem` (object)
